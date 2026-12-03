@@ -381,6 +381,8 @@
     }
   },
   "resumes": {
+    "embeddingFailureHint": "請檢查系統設定中的向量模型、API Key 與服務位址，修正後再重試。",
+    "checkModelSettings": "檢查模型設定",
     "title": "簡歷管理",
     "subtitle": "管理候選人簡歷、解析與向量化狀態",
     "upload": "上傳簡歷",

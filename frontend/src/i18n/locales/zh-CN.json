@@ -381,6 +381,8 @@
     }
   },
   "resumes": {
+    "embeddingFailureHint": "请检查系统设置中的向量模型、API Key 和服务地址，修正后再重试。",
+    "checkModelSettings": "检查模型配置",
     "title": "简历管理",
     "subtitle": "管理候选人简历、解析与向量化状态",
     "upload": "上传简历",

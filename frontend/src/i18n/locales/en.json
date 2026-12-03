@@ -381,6 +381,8 @@
     }
   },
   "resumes": {
+    "embeddingFailureHint": "Check the embedding model, API key and endpoint in Settings, then retry.",
+    "checkModelSettings": "Check model settings",
     "title": "Resume Management",
     "subtitle": "Manage candidate resumes, parsing and embedding status",
     "upload": "Upload Resume",
