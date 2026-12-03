@@ -47,7 +47,7 @@ public class ResumeController {
     @Operation(summary = "上传简历", description = "上传简历文件（PDF/TXT），自动抽取文本并异步触发结构化解析")
     public Result<ResumeResponse> upload(
             @RequestParam MultipartFile file,
-            @RequestParam String candidateName,
+            @RequestParam(required = false) String candidateName,
             @RequestParam(required = false) String phone,
             @RequestParam(required = false) String email) {
         ResumeEntity entity = resumeService.upload(file, candidateName, phone, email);

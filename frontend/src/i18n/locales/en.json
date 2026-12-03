@@ -381,6 +381,12 @@
     }
   },
   "resumes": {
+    "nameOptional": "Name (optional)",
+    "autoFillHint": "Leave contact details blank to extract them after upload. Manually entered values are kept.",
+    "namePending": "Name not yet identified",
+    "nameMismatch": "Saved name: “{{saved}}”. Parsed name: “{{parsed}}”.",
+    "nameMismatchHint": "Automatic parsing only fills blank fields. Edit and save to adopt the parsed name.",
+    "useParsedName": "Use parsed name (save to apply)",
     "title": "Resume Management",
     "subtitle": "Manage candidate resumes, parsing and embedding status",
     "upload": "Upload Resume",

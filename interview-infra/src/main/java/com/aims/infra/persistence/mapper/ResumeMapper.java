@@ -49,10 +49,13 @@ public interface ResumeMapper extends BaseMapper<ResumeEntity> {
                     + " parse_error = NULL, parsed_at = now(), updated_at = now() WHERE id = #{id}")
     int markParsed(@Param("id") Long id, @Param("parsedJson") String parsedJson);
 
-    /** 人工修改 parsedJson，不改动 parse_status / parsed_at。 */
+    /** 人工确认保存时，同一条 SQL 同步解析内容和基本信息。 */
     @Update(
-            "UPDATE resume SET parsed_json = #{parsedJson}::jsonb, updated_at = now() WHERE id ="
-                    + " #{id}")
+            "UPDATE resume SET parsed_json = #{parsedJson}::jsonb, candidate_name ="
+                + " COALESCE(BTRIM(#{parsedJson}::jsonb->>'candidateName'), ''), phone ="
+                + " NULLIF(BTRIM(#{parsedJson}::jsonb->>'phone'), ''), email ="
+                + " NULLIF(BTRIM(#{parsedJson}::jsonb->>'email'), ''), updated_at = now() WHERE id"
+                + " = #{id}")
     int updateParsedJson(@Param("id") Long id, @Param("parsedJson") String parsedJson);
 
     /** 记录解析失败。 */

@@ -381,6 +381,12 @@
     }
   },
   "resumes": {
+    "nameOptional": "姓名（選填）",
+    "autoFillHint": "姓名、電話與電子郵件可留空，上傳後自動辨識；手動填寫的內容優先保留。",
+    "namePending": "待辨識姓名",
+    "nameMismatch": "目前儲存姓名為「{{saved}}」，履歷解析姓名為「{{parsed}}」。",
+    "nameMismatchHint": "自動解析只補齊空白欄位，不覆蓋已有資訊。如需採用解析姓名，請編輯並儲存。",
+    "useParsedName": "採用解析姓名（儲存後生效）",
     "title": "簡歷管理",
     "subtitle": "管理候選人簡歷、解析與向量化狀態",
     "upload": "上傳簡歷",

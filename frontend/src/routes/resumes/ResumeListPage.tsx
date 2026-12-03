@@ -9,11 +9,7 @@ import { StatusBadge } from '@/components/ui/status-dot';
 import { TableSkeleton } from '@/components/ui/skeleton';
 import { Pagination } from '@/components/ui/pagination';
 import { PageHeader, EmptyState, ErrorState } from '@/components/common/PageHeader';
-import {
-  useResumeList,
-  useUploadResume,
-  useDeleteResume,
-} from '@/api/resumes';
+import { useResumeList, useUploadResume, useDeleteResume } from '@/api/resumes';
 import type { ResumeResponse } from '@/types/resume';
 import { PAGE_SIZE_DEFAULT } from '@/lib/constants';
 import { useEnumLabel } from '@/hooks/useEnumLabel';
@@ -73,10 +69,6 @@ export function ResumeListPage() {
   const handleUpload = () => {
     if (!file) {
       toast.error(t('resumes.fileRequired'));
-      return;
-    }
-    if (!candidateName.trim()) {
-      toast.error(t('resumes.nameRequired'));
       return;
     }
     uploadMutation.mutate(
@@ -143,7 +135,10 @@ export function ResumeListPage() {
             <TableSkeleton />
           </div>
         ) : isError ? (
-          <ErrorState message={error?.message || t('resumes.loadFailed')} onRetry={() => refetch()} />
+          <ErrorState
+            message={error?.message || t('resumes.loadFailed')}
+            onRetry={() => refetch()}
+          />
         ) : records.length === 0 ? (
           <EmptyState message={t('resumes.noData')} />
         ) : (
@@ -155,7 +150,9 @@ export function ResumeListPage() {
                   <th className="px-4 py-3 text-left font-medium">{t('resumes.phone')}</th>
                   <th className="px-4 py-3 text-left font-medium">{t('resumes.email')}</th>
                   <th className="px-4 py-3 text-left font-medium">{t('resumes.parseStatus')}</th>
-                  <th className="px-4 py-3 text-left font-medium">{t('resumes.embeddingStatus')}</th>
+                  <th className="px-4 py-3 text-left font-medium">
+                    {t('resumes.embeddingStatus')}
+                  </th>
                   <th className="px-4 py-3 text-right font-medium">{t('resumes.actions')}</th>
                 </tr>
               </thead>
@@ -170,7 +167,7 @@ export function ResumeListPage() {
                         to={`/resumes/${resume.id}`}
                         className="text-text-primary hover:text-silver-200 transition-colors"
                       >
-                        {resume.candidateName}
+                        {resume.candidateName || t('resumes.namePending')}
                       </Link>
                     </td>
                     <td className="px-4 py-3 text-text-secondary">{resume.phone || '-'}</td>
@@ -263,7 +260,8 @@ export function ResumeListPage() {
               </div>
 
               <div>
-                <Label>{t('resumes.candidateName')}</Label>
+                <Label>{t('resumes.nameOptional')}</Label>
+                <p className="mb-2 text-xs text-text-muted">{t('resumes.autoFillHint')}</p>
                 <Input
                   placeholder={t('resumes.inputNamePlaceholder')}
                   value={candidateName}
@@ -325,20 +323,15 @@ export function ResumeListPage() {
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           onClick={() => setDeleteTarget(null)}
         >
-          <GlassCard
-            className="w-full max-w-sm p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 className="mb-2 text-lg font-semibold text-text-primary">{t('resumes.deleteConfirmTitle')}</h3>
+          <GlassCard className="w-full max-w-sm p-6" onClick={(e) => e.stopPropagation()}>
+            <h3 className="mb-2 text-lg font-semibold text-text-primary">
+              {t('resumes.deleteConfirmTitle')}
+            </h3>
             <p className="mb-4 text-sm text-text-secondary">
               {t('resumes.deleteConfirmMessage', { name: deleteTarget.candidateName })}
             </p>
             <div className="flex justify-end gap-2">
-              <SilverButton
-                variant="ghost"
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-              >
+              <SilverButton variant="ghost" type="button" onClick={() => setDeleteTarget(null)}>
                 {t('common.cancel')}
               </SilverButton>
               <SilverButton
