@@ -1,7 +1,8 @@
 import type { Result } from '@/types/common';
 import i18n from '@/i18n';
+import { API_BASE } from '@/lib/constants';
 
-export const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8080';
+export { API_BASE };
 
 export class ApiError extends Error {
   constructor(
@@ -140,8 +141,7 @@ async function request<T>(url: string, options?: RequestOptions): Promise<T> {
 }
 
 export const http = {
-  get: <T>(url: string, options?: RequestOptions) =>
-    request<T>(url, { ...options, method: 'GET' }),
+  get: <T>(url: string, options?: RequestOptions) => request<T>(url, { ...options, method: 'GET' }),
 
   post: <T>(url: string, body?: unknown, options?: RequestOptions) =>
     request<T>(url, {

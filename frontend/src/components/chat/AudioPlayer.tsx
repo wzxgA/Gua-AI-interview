@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { API_BASE } from '@/lib/constants';
 
 interface AudioPlayerProps {
   audioUrl: string;
@@ -14,7 +15,7 @@ export function AudioPlayer({ audioUrl, durationMs }: AudioPlayerProps) {
   const [progress, setProgress] = useState(0);
   const [current, setCurrent] = useState(0);
 
-  const fullUrl = `${import.meta.env.VITE_API_BASE || 'http://localhost:8080'}/api/v1/audio${audioUrl}`;
+  const fullUrl = `${API_BASE}/api/v1/audio${audioUrl}`;
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -45,7 +46,8 @@ export function AudioPlayer({ audioUrl, durationMs }: AudioPlayerProps) {
     const audio = audioRef.current;
     if (!audio) return;
 
-    audio.play()
+    audio
+      .play()
       .then(() => setPlaying(true))
       .catch(() => {
         // 浏览器 autoplay policy 阻止自动播放，用户需手动点击播放按钮
