@@ -180,6 +180,20 @@ public class ResumeServiceImpl implements ResumeService {
                             ParsedResume.class);
             validateParsedResume(parsed);
             String parsedJson = objectMapper.writeValueAsString(parsed);
+            resumeMapper.fillMissingContact(
+                    id,
+                    contactValue(parsed.candidateName(), 100),
+                    contactValue(parsed.phone(), 20),
+                    contactValue(parsed.email(), 100));
+            ResumeEntity current = resumeMapper.selectById(id);
+            if (current.getCandidateId() == null
+                    && current.getCandidateName() != null
+                    && !current.getCandidateName().isBlank()) {
+                CandidateEntity candidate =
+                        candidateService.findOrCreate(
+                                current.getCandidateName(), current.getPhone(), current.getEmail());
+                if (candidate != null) resumeMapper.bindCandidateIfMissing(id, candidate.getId());
+            }
             resumeMapper.markParsed(id, parsedJson);
             resumeMapper.invalidateEmbedding(id);
             // v1.1-C：双写经历表（工作/项目/亮点拆行入库），与 parsed_json 保持一致
@@ -199,6 +213,13 @@ public class ResumeServiceImpl implements ResumeService {
             resumeMapper.markParseFailed(id, errorSummary(e));
             throw new BizException(ErrorCode.RESUME_PARSE_FAILED, "简历解析失败: " + id, e);
         }
+    }
+
+    // 模型可能返回未知或超长字段，不能让联系方式超过表字段长度导致整份简历失败。
+    private static String contactValue(String value, int maxLength) {
+        if (value == null || value.isBlank()) return null;
+        String trimmed = value.trim();
+        return trimmed.length() <= maxLength ? trimmed : null;
     }
 
     @Override
