@@ -173,7 +173,7 @@ public class ResumeServiceImpl implements ResumeService {
         try {
             // 调 ECONOMY 档位进行结构化解析
             ParsedResume parsed =
-                    aiChatFacade.callForEntity(
+                    aiChatFacade.callForEntityWithoutOutputLimit(
                             ModelTier.ECONOMY,
                             ResumePromptBuilder.parseSystem(),
                             rawText,

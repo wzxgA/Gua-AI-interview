@@ -16,6 +16,8 @@ public final class ModelHandle {
     private final AiModelProperties.TierConfig config;
     private final ChatClient chatClient;
     private final ChatClient fallbackClient;
+    private final ChatClient uncappedChatClient;
+    private final ChatClient uncappedFallbackClient;
     private final String fallbackModel;
     private final EmbeddingModel embeddingModel;
     private final Semaphore concurrencyGate;
@@ -27,7 +29,11 @@ public final class ModelHandle {
             ChatClient fallbackClient,
             String fallbackModel,
             EmbeddingModel embeddingModel,
-            Semaphore concurrencyGate) {
+            Semaphore concurrencyGate,
+            ChatClient uncappedChatClient,
+            ChatClient uncappedFallbackClient) {
+        this.uncappedChatClient = uncappedChatClient;
+        this.uncappedFallbackClient = uncappedFallbackClient;
         this.tier = tier;
         this.config = config;
         this.chatClient = chatClient;
@@ -46,7 +52,45 @@ public final class ModelHandle {
             String fallbackModel,
             Semaphore concurrencyGate) {
         return new ModelHandle(
-                tier, config, chatClient, fallbackClient, fallbackModel, null, concurrencyGate);
+                tier,
+                config,
+                chatClient,
+                fallbackClient,
+                fallbackModel,
+                null,
+                concurrencyGate,
+                chatClient,
+                fallbackClient);
+    }
+
+    /** 专用客户端不设置项目输出上限，不修改普通调用的默认参数。 */
+    public static ModelHandle chat(
+            ModelTier tier,
+            AiModelProperties.TierConfig config,
+            ChatClient chatClient,
+            ChatClient fallbackClient,
+            String fallbackModel,
+            Semaphore concurrencyGate,
+            ChatClient uncappedChatClient,
+            ChatClient uncappedFallbackClient) {
+        return new ModelHandle(
+                tier,
+                config,
+                chatClient,
+                fallbackClient,
+                fallbackModel,
+                null,
+                concurrencyGate,
+                uncappedChatClient,
+                uncappedFallbackClient);
+    }
+
+    public ChatClient chatClient(boolean withoutOutputLimit) {
+        return withoutOutputLimit ? uncappedChatClient : chatClient;
+    }
+
+    public ChatClient fallbackClient(boolean withoutOutputLimit) {
+        return withoutOutputLimit ? uncappedFallbackClient : fallbackClient;
     }
 
     /** 构建 Embedding 档位句柄（P1 仅装配不调用，P2 RAG 使用）。 */
@@ -55,7 +99,8 @@ public final class ModelHandle {
             AiModelProperties.TierConfig config,
             EmbeddingModel embeddingModel,
             Semaphore concurrencyGate) {
-        return new ModelHandle(tier, config, null, null, null, embeddingModel, concurrencyGate);
+        return new ModelHandle(
+                tier, config, null, null, null, embeddingModel, concurrencyGate, null, null);
     }
 
     public ModelTier tier() {

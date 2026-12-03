@@ -13,6 +13,10 @@ public interface AiChatFacade {
     /** 阻塞调用 + 结构化输出（P3 面试计划、P4 评估打分使用）。 */
     <T> T callForEntity(ModelTier tier, String systemPrompt, String userPrompt, Class<T> type);
 
+    /** 结构化长文解析：不传项目输出上限，仍受供应商默认值和模型容量约束。 */
+    <T> T callForEntityWithoutOutputLimit(
+            ModelTier tier, String systemPrompt, String userPrompt, Class<T> type);
+
     /** 阻塞纯文本调用。 */
     String call(ModelTier tier, String systemPrompt, String userPrompt);
 
