@@ -123,9 +123,8 @@ public class EvaluationServiceImpl implements EvaluationService {
                     entities.add(entity);
                 }
                 evaluationMapper.batchInsert(entities);
-
-                // 更新进度
-                sessionService.updateEvaluatedRounds(sessionId, i + 1);
+                // Recompute progress from persisted evaluations to repair stale counters.
+                sessionService.refreshEvaluatedRounds(sessionId);
                 log.info(
                         "轮次评估完成 sessionId={} roundId={} seq={} progress={}/{}",
                         sessionId,
@@ -142,6 +141,10 @@ public class EvaluationServiceImpl implements EvaluationService {
                         e);
             }
         }
+
+        // 收尾兜底：最后一轮的进度刷新万一失败，这里再算一次（幂等，代价一次子查询），
+        // 保证进入 REPORTING 之前 evaluated_rounds 是准确的（它是重跑判据的依据）。
+        sessionService.refreshEvaluatedRounds(sessionId);
 
         // 评估完成，状态转为 REPORTING
         sessionService.updateStatus(sessionId, SessionStatus.REPORTING);
