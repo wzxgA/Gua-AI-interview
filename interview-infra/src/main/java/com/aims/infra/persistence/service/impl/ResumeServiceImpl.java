@@ -92,6 +92,7 @@ public class ResumeServiceImpl implements ResumeService {
     public ResumeEntity upload(
             MultipartFile file, String candidateName, String phone, String email) {
         validateUploadFile(file);
+        candidateName = candidateName == null ? "" : candidateName.trim();
 
         // 1. 先入库拿 ID（v1.1-C：按姓名归集候选人，写 resume.candidate_id）
         CandidateEntity candidate = candidateService.findOrCreate(candidateName, phone, email);
@@ -211,6 +212,11 @@ public class ResumeServiceImpl implements ResumeService {
             throw new BizException(ErrorCode.RESUME_PARSE_FAILED, "仅解析成功的简历可编辑: " + id);
         }
         validateParsedResume(parsed);
+        if ((parsed.candidateName() != null && parsed.candidateName().trim().length() > 100)
+                || (parsed.phone() != null && parsed.phone().trim().length() > 20)
+                || (parsed.email() != null && parsed.email().trim().length() > 100)) {
+            throw new BizException(ErrorCode.RESUME_PARSE_FAILED, "姓名、电话或邮箱超出长度限制");
+        }
         try {
             String parsedJson = objectMapper.writeValueAsString(parsed);
             resumeMapper.updateParsedJson(id, parsedJson);
