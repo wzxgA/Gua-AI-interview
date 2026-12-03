@@ -6,7 +6,6 @@ import static org.mockito.Mockito.*;
 
 import com.aims.ai.facade.AiChatFacade;
 import com.aims.ai.router.ModelRouter;
-import com.aims.ai.router.ModelTier;
 import com.aims.core.resume.ParsedResume;
 import com.aims.infra.persistence.entity.CandidateEntity;
 import com.aims.infra.persistence.entity.ResumeEntity;
@@ -22,6 +21,7 @@ import org.junit.jupiter.api.Test;
 class ResumeContactAutofillTest {
     private ResumeMapper mapper;
     private AiChatFacade ai;
+    private ParsedResume modelOutput;
     private CandidateService candidates;
     private ResumeServiceImpl service;
     private ResumeEntity entity;
@@ -29,7 +29,18 @@ class ResumeContactAutofillTest {
     @BeforeEach
     void setup() {
         mapper = mock(ResumeMapper.class);
-        ai = mock(AiChatFacade.class);
+        // These persistence tests accept either structured-output entry point.
+        ai =
+                mock(
+                        AiChatFacade.class,
+                        invocation -> {
+                            if (invocation.getMethod().getName().startsWith("callForEntity")
+                                    && invocation.getArguments().length == 4
+                                    && invocation.getArgument(3) == ParsedResume.class) {
+                                return modelOutput;
+                            }
+                            return RETURNS_DEFAULTS.answer(invocation);
+                        });
         candidates = mock(CandidateService.class);
         entity = new ResumeEntity();
         entity.setId(1L);
@@ -52,12 +63,10 @@ class ResumeContactAutofillTest {
     }
 
     private void parsed(String name, String phone, String email) {
-        when(ai.callForEntity(
-                        eq(ModelTier.ECONOMY), anyString(), anyString(), eq(ParsedResume.class)))
-                .thenReturn(
-                        new ParsedResume(
-                                name, phone, email, null, null, null, List.of(), List.of(),
-                                List.of(), List.of()));
+        modelOutput =
+                new ParsedResume(
+                        name, phone, email, null, null, null, List.of(), List.of(), List.of(),
+                        List.of());
     }
 
     @Test
@@ -135,9 +144,7 @@ class ResumeContactAutofillTest {
 
     @Test
     void invalidParsedResumeDoesNotFillContacts() {
-        when(ai.callForEntity(
-                        eq(ModelTier.ECONOMY), anyString(), anyString(), eq(ParsedResume.class)))
-                .thenReturn(null);
+        modelOutput = null;
         assertThrows(com.aims.core.common.exception.BizException.class, () -> service.parse(1L));
         verify(mapper, never()).fillMissingContact(anyLong(), any(), any(), any());
         verify(mapper, never()).markParsed(anyLong(), anyString());
