@@ -24,6 +24,8 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.openai.api.OpenAiApi;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -36,7 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <TIER>@override}」专用 provider 实现，不污染共享 provider。
  */
 @Service
-public class ModelConfigService {
+public class ModelConfigService implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(ModelConfigService.class);
 
@@ -57,6 +59,13 @@ public class ModelConfigService {
         this.modelRouter = modelRouter;
         this.modelHandleFactory = modelHandleFactory;
         this.apiKeyCrypto = apiKeyCrypto;
+    }
+
+    /** 启动完成前恢复持久化配置，避免重启后路由退回 YAML 中的占位密钥。 */
+    @Override
+    public void run(ApplicationArguments args) {
+        modelRouter.refresh(mergeEffective());
+        log.info("AI 模型持久化配置已在启动时恢复");
     }
 
     // ------------------------------------------------------------------
