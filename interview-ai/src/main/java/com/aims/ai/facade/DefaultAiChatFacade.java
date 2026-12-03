@@ -34,8 +34,24 @@ public class DefaultAiChatFacade implements AiChatFacade {
     @Override
     public <T> T callForEntity(
             ModelTier tier, String systemPrompt, String userPrompt, Class<T> type) {
+        return callForEntity(tier, systemPrompt, userPrompt, type, false);
+    }
+
+    @Override
+    public <T> T callForEntityWithoutOutputLimit(
+            ModelTier tier, String systemPrompt, String userPrompt, Class<T> type) {
+        return callForEntity(tier, systemPrompt, userPrompt, type, true);
+    }
+
+    private <T> T callForEntity(
+            ModelTier tier,
+            String systemPrompt,
+            String userPrompt,
+            Class<T> type,
+            boolean withoutOutputLimit) {
         return modelRouter.executeCall(
                 tier,
+                withoutOutputLimit,
                 (client, model) -> {
                     try {
                         return newSpec(client, tier, model, systemPrompt, userPrompt)

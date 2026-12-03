@@ -91,9 +91,15 @@ public class ModelRouter {
      * @param action 入参为当前生效的 ChatClient 与模型名（fallback 时为降级模型名，保证计量归因正确）
      */
     public <T> T executeCall(ModelTier tier, BiFunction<ChatClient, String, T> action) {
+        return executeCall(tier, false, action);
+    }
+
+    /** 仅指定调用使用无项目输出上限的主备客户端，仍保留降级和计量。 */
+    public <T> T executeCall(
+            ModelTier tier, boolean withoutOutputLimit, BiFunction<ChatClient, String, T> action) {
         ModelHandle handle = resolve(tier);
         try {
-            return action.apply(handle.chatClient(), handle.config().model());
+            return action.apply(handle.chatClient(withoutOutputLimit), handle.config().model());
         } catch (AiOutputParseException e) {
             throw e;
         } catch (Exception primary) {
@@ -105,7 +111,8 @@ public class ModelRouter {
             }
             recordFallback(tier, handle.config().model(), handle.fallbackModel(), primary);
             try {
-                return action.apply(handle.fallbackClient(), handle.fallbackModel());
+                return action.apply(
+                        handle.fallbackClient(withoutOutputLimit), handle.fallbackModel());
             } catch (Exception fallback) {
                 fallback.addSuppressed(primary);
                 throw new AiException(
