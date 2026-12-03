@@ -16,9 +16,10 @@ import java.util.Set;
  *   <li>PLANNING -&gt; IN_PROGRESS, FAILED, CANCELLED
  *   <li>IN_PROGRESS -&gt; PAUSED, COMPLETED, EVALUATING, CANCELLED, FAILED
  *   <li>PAUSED -&gt; IN_PROGRESS, COMPLETED, CANCELLED
- *   <li>EVALUATING -&gt; REPORTING, IN_PROGRESS
+ *   <li>EVALUATING -&gt; REPORTING, IN_PROGRESS, FAILED
  *   <li>REPORTING -&gt; COMPLETED, FAILED
- *   <li>COMPLETED / CANCELLED / FAILED 为终态，无后续迁移
+ *   <li>FAILED -&gt; EVALUATING, REPORTING（失败<b>可重试</b>）
+ *   <li>COMPLETED / CANCELLED 为终态，无后续迁移
  * </ul>
  */
 public enum SessionStatus {
@@ -41,8 +42,9 @@ public enum SessionStatus {
         map.put(PLANNING, EnumSet.of(IN_PROGRESS, FAILED, CANCELLED));
         map.put(IN_PROGRESS, EnumSet.of(PAUSED, COMPLETED, EVALUATING, CANCELLED, FAILED));
         map.put(PAUSED, EnumSet.of(IN_PROGRESS, COMPLETED, CANCELLED));
-        map.put(EVALUATING, EnumSet.of(REPORTING, IN_PROGRESS));
+        map.put(EVALUATING, EnumSet.of(REPORTING, IN_PROGRESS, FAILED));
         map.put(REPORTING, EnumSet.of(COMPLETED, FAILED));
+        map.put(FAILED, EnumSet.of(EVALUATING, REPORTING));
         ALLOWED_TRANSITIONS = Collections.unmodifiableMap(map);
     }
 
