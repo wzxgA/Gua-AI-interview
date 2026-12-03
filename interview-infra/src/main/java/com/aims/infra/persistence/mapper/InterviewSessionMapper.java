@@ -13,6 +13,13 @@ import org.apache.ibatis.annotations.Update;
 /** 面试会话 Mapper。 */
 public interface InterviewSessionMapper extends BaseMapper<InterviewSessionEntity> {
 
+    /** 仅允许指向当前会话内的轮次，避免跨会话错配。 */
+    @Update(
+            "UPDATE interview_session SET current_round_id = #{roundId}, updated_at = now()"
+                    + " WHERE id = #{sessionId} AND EXISTS (SELECT 1 FROM interview_round"
+                    + " WHERE id = #{roundId} AND session_id = #{sessionId})")
+    int updateCurrentRound(@Param("sessionId") Long sessionId, @Param("roundId") Long roundId);
+
     /** 保存面试计划 JSON（plan_json 为 JSONB 类型，需 ::jsonb 转型）。 */
     @Update(
             "UPDATE interview_session SET plan_json = #{planJson}::jsonb, updated_at = now()"

@@ -15,6 +15,18 @@ public class InterviewSessionEntity {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
+    /** 当前问答记录的主键；恢复时定位主问题或追问。 */
+    @TableField("current_round_id")
+    private Long currentRoundId;
+
+    public Long getCurrentRoundId() {
+        return currentRoundId;
+    }
+
+    public void setCurrentRoundId(Long currentRoundId) {
+        this.currentRoundId = currentRoundId;
+    }
+
     @TableField("candidate_id")
     private Long candidateId;
 
