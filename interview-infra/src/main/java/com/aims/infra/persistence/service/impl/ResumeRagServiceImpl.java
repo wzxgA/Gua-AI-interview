@@ -283,14 +283,19 @@ public class ResumeRagServiceImpl implements ResumeRagService {
                 fullSql.toString(), createRowMapper(List.of(), "VECTOR"), params.toArray());
     }
 
-    private RowMapper<ResumeSearchResult> createRowMapper(List<String> terms, String recallSource) {
+    RowMapper<ResumeSearchResult> createRowMapper(List<String> terms, String recallSource) {
         return (rs, rowNum) -> {
             String skillsJson = rs.getString("skills_json");
             List<String> skills = parseSkills(skillsJson);
             String skillsText = String.join(" ", skills);
             double vectorScore = rs.getDouble("vector_score");
             double keywordScore = rs.getDouble("keyword_score");
-            double finalScore = vectorScore * VECTOR_WEIGHT + keywordScore * KEYWORD_WEIGHT;
+            // Pure-vector fallback has no keyword signal; retain the full vector score.
+            boolean keywordAvailable = !"VECTOR".equals(recallSource);
+            double finalScore =
+                    keywordAvailable
+                            ? vectorScore * VECTOR_WEIGHT + keywordScore * KEYWORD_WEIGHT
+                            : vectorScore;
             String currentTitle = rs.getString("current_title");
             String candidateName = rs.getString("candidate_name");
             String rawText = rs.getString("raw_text");
