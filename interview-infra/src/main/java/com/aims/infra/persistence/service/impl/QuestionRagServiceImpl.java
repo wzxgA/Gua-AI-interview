@@ -242,12 +242,16 @@ public class QuestionRagServiceImpl implements QuestionRagService {
         }
     }
 
-    private RowMapper<QuestionSearchResult> createRowMapper(
-            List<String> terms, String recallSource) {
+    RowMapper<QuestionSearchResult> createRowMapper(List<String> terms, String recallSource) {
         return (rs, rowNum) -> {
             double vectorScore = rs.getDouble("vector_score");
             double keywordScore = rs.getDouble("keyword_score");
-            double finalScore = vectorScore * VECTOR_WEIGHT + keywordScore * KEYWORD_WEIGHT;
+            // Pure-vector fallback has no keyword signal; retain the full vector score.
+            boolean keywordAvailable = !"VECTOR".equals(recallSource);
+            double finalScore =
+                    keywordAvailable
+                            ? vectorScore * VECTOR_WEIGHT + keywordScore * KEYWORD_WEIGHT
+                            : vectorScore;
             String content = rs.getString("content");
             String topic = rs.getString("topic");
             String category = rs.getString("category");
