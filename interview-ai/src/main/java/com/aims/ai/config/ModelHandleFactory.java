@@ -20,7 +20,9 @@ import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.OpenAiEmbeddingModel;
 import org.springframework.ai.openai.OpenAiEmbeddingOptions;
 import org.springframework.ai.openai.api.OpenAiApi;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 
 /**
  * 模型句柄无状态工厂：按 {@link AiModelProperties}（yml 与 DB 合并后的生效配置）构建全部档位句柄。
@@ -54,24 +56,22 @@ public class ModelHandleFactory {
                 .forEach(
                         (name, cfg) -> {
                             log.info(
-                                    "装配 Provider: {} base-url={} key={}",
+                                    "装配 Provider: {} keyConfigured={}",
                                     name,
-                                    cfg.baseUrl(),
                                     cfg.effectiveApiKey() != null
-                                            ? cfg.effectiveApiKey()
-                                                            .substring(
-                                                                    0,
-                                                                    Math.min(
-                                                                            10,
-                                                                            cfg.effectiveApiKey()
-                                                                                    .length()))
-                                                    + "***"
-                                            : "null");
+                                            && !cfg.effectiveApiKey().isBlank());
+                            SimpleClientHttpRequestFactory requestFactory =
+                                    new SimpleClientHttpRequestFactory();
+                            requestFactory.setConnectTimeout(10_000);
+                            requestFactory.setReadTimeout(120_000);
                             apis.put(
                                     name,
                                     OpenAiApi.builder()
                                             .baseUrl(cfg.baseUrl())
                                             .apiKey(cfg.effectiveApiKey())
+                                            .restClientBuilder(
+                                                    RestClient.builder()
+                                                            .requestFactory(requestFactory))
                                             .build());
                         });
         return apis;

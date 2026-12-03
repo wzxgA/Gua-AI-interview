@@ -245,7 +245,7 @@ export function ResumeDetailPage() {
   }
 
   const parsed = isEditing ? draft : resume.parsedResume;
-  const parsing = resume.parseStatus === 'PENDING' || parseMutation.isPending;
+  const parsing = ['PENDING', 'PROCESSING'].includes(resume.parseStatus) || parseMutation.isPending;
   const canEdit = resume.parseStatus === 'PARSED';
 
   return (
@@ -257,10 +257,18 @@ export function ResumeDetailPage() {
           <div className="flex items-center gap-2">
             {isEditing ? (
               <>
-                <SilverButton variant="ghost" onClick={cancelEdit} disabled={updateMutation.isPending}>
+                <SilverButton
+                  variant="ghost"
+                  onClick={cancelEdit}
+                  disabled={updateMutation.isPending}
+                >
                   {t('common.cancel')}
                 </SilverButton>
-                <SilverButton variant="primary" onClick={saveEdit} disabled={updateMutation.isPending}>
+                <SilverButton
+                  variant="primary"
+                  onClick={saveEdit}
+                  disabled={updateMutation.isPending}
+                >
                   {updateMutation.isPending ? t('resumes.saving') : t('common.save')}
                 </SilverButton>
               </>
@@ -279,6 +287,18 @@ export function ResumeDetailPage() {
           </div>
         }
       />
+
+      {resume.embeddingStatus === 'FAILED' && (
+        <GlassCard className="p-4">
+          <div role="alert" className="space-y-2 text-sm">
+            <p className="font-medium text-red-500">{t('resumes.embedFailed')}</p>
+            <p>{resume.embeddingError || t('resumes.embeddingFailureHint')}</p>
+            <SilverButton variant="ghost" onClick={() => navigate('/settings')}>
+              {t('resumes.checkModelSettings')}
+            </SilverButton>
+          </div>
+        </GlassCard>
+      )}
 
       {/* 基本信息 */}
       <GlassCard className="p-6">
@@ -444,7 +464,10 @@ export function ResumeDetailPage() {
             {isEditing && draft ? (
               <div className="space-y-4">
                 {draft.workExperiences.map((exp, index) => (
-                  <div key={index} className="space-y-3 rounded-md border border-border-default p-4">
+                  <div
+                    key={index}
+                    className="space-y-3 rounded-md border border-border-default p-4"
+                  >
                     <div className="flex items-center justify-between">
                       <Select
                         value={exp.type}
@@ -502,9 +525,7 @@ export function ResumeDetailPage() {
                         <Badge variant="category">
                           {isInternship ? t('resumes.internshipType') : t('resumes.workExpType')}
                         </Badge>
-                        <span className="text-sm font-medium text-text-primary">
-                          {exp.title}
-                        </span>
+                        <span className="text-sm font-medium text-text-primary">{exp.title}</span>
                         <span className="text-xs text-text-muted">@ {exp.company}</span>
                       </div>
                       <p className="mt-0.5 text-xs text-text-muted">{exp.period}</p>
@@ -533,7 +554,10 @@ export function ResumeDetailPage() {
             {isEditing && draft ? (
               <div className="space-y-4">
                 {draft.projectExperiences.map((project, index) => (
-                  <div key={index} className="space-y-3 rounded-md border border-border-default p-4">
+                  <div
+                    key={index}
+                    className="space-y-3 rounded-md border border-border-default p-4"
+                  >
                     <div className="flex items-center justify-between">
                       <input
                         className={inputClass}
@@ -575,7 +599,9 @@ export function ResumeDetailPage() {
                               className={inputClass}
                               placeholder={t('resumes.highlightPlaceholder')}
                               value={item}
-                              onChange={(e) => updateProjectHighlight(index, hIndex, e.target.value)}
+                              onChange={(e) =>
+                                updateProjectHighlight(index, hIndex, e.target.value)
+                              }
                             />
                             <SilverButton
                               variant="ghost"
@@ -646,9 +672,7 @@ export function ResumeDetailPage() {
             {isEditing && draft ? (
               <TagEditor
                 tags={(draft.awards || []).map((a) => a.name)}
-                onChange={(names) =>
-                  updateAward(names.map((name) => ({ name })))
-                }
+                onChange={(names) => updateAward(names.map((name) => ({ name })))}
                 placeholder={t('resumes.awardPlaceholder')}
               />
             ) : (parsed.awards?.length ?? 0) > 0 ? (

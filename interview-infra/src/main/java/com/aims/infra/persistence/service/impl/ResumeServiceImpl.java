@@ -2,6 +2,7 @@ package com.aims.infra.persistence.service.impl;
 
 import com.aims.agent.ResumePromptBuilder;
 import com.aims.ai.facade.AiChatFacade;
+import com.aims.ai.router.AiFailureMessages;
 import com.aims.ai.router.ModelRouter;
 import com.aims.ai.router.ModelTier;
 import com.aims.core.common.ErrorCode;
@@ -304,8 +305,9 @@ public class ResumeServiceImpl implements ResumeService {
             resumeMapper.markEmbedded(id, vectorString, modelName, vector.length);
         } catch (Exception e) {
             log.error("简历向量化失败 id={}", id, e);
-            resumeMapper.markEmbeddingFailed(id, errorSummary(e));
-            throw new BizException(ErrorCode.EMBEDDING_FAILED, "简历向量化失败: " + id, e);
+            String message = AiFailureMessages.describe(e, "向量模型");
+            resumeMapper.markEmbeddingFailed(id, message);
+            throw new BizException(ErrorCode.EMBEDDING_FAILED, message, e);
         }
     }
 

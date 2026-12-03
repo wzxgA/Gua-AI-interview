@@ -6,6 +6,8 @@ export interface ResumeResponse {
   email: string | null;
   rawText: string | null;
   parseStatus: string;
+  embeddingStatus?: string;
+  embeddingError?: string | null;
   parsedResume: ParsedResume | null;
   fileUrl: string | null;
   hasEmbedding: boolean;
